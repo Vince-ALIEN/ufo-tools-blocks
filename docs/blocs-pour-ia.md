@@ -123,9 +123,11 @@ plutôt que de retoucher l'ancien HTML.
 | Attribut | Blocs | Valeurs |
 |---|---|---|
 | `columnsCount` | grid | nombre 1 à 6 |
+| `breakpoint` | grid | `"none"` (colonnes à toutes les largeurs, mobile compris), `"sm"`, `"md"` (défaut), `"lg"`, `"xl"` : largeur à partir de laquelle les cellules forment des colonnes (empilées en dessous) |
 | `rowsCount` | grid | nombre 0 (auto) à 6 |
 | `gap` | grid | `"0"` à `"8"` |
 | `paddingX`, `paddingY` | grid, row | `"0"`, `"2"`, `"4"` … `"16"` (pairs) |
+| `marginTop` (row), `ufoMarginTop` (`core/image`) | row, image | `""` (aucune), `"2"` … `"16"` (pairs) : marge au-dessus ; `"-2"` … `"-16"` : décalage vers le haut. À toutes les largeurs |
 | `verticalAlignment` | grid, row | `"top"`, `"center"`, `"bottom"` (ou absent) |
 | `minHeight` | grid | `""`, `"24"` … `"150"`, `"h-full"`, `"screen"` |
 | `minHeight` | row | `""`, `"24"` … `"150"`, `"full"`, `"screen"` |
@@ -172,7 +174,7 @@ la palette du thème, `style`) plutôt que des classes.
 les blocs qui n'y sont pas utilisés (section 2). Réponse :
 
 ```json
-{ "valid": false, "version": "1.2.0", "post_type": "post", "blocks": 12,
+{ "valid": false, "version": "1.2.1", "post_type": "post", "blocks": 12,
   "error_count": 1, "warning_count": 0, "truncated": false,
   "errors": [ { "block": "ufo-blocks/ufo-row", "path": "0.1", "message": "…" } ],
   "warnings": [] }
@@ -201,6 +203,7 @@ le bloc s'affiche « contenu inattendu ou non valide ». Sur ces sites :
 
 | Version | Changement |
 |---|---|
+| 1.2.1 | `ufo-grid` : attribut `breakpoint` (absent = `"md"`, inchangé). `ufo-row` : attribut `marginTop` ; `core/image` : attribut `ufoMarginTop` (classe ajoutée au rendu, HTML enregistré inchangé). |
 | 1.2.0 | Nouvelle grille insérée dans l'éditeur : `"equalRows":false` écrit explicitement (absent = `true`, inchangé). Blocs `ufo-heading-group`, `ufo-time-line` / `ufo-time-line-item` repris de `ufo-blocks`, rendus par le serveur : `date` et `title` passent du HTML (`<time>`, `<h3>`) au commentaire. Ancien HTML de `ufo-blocks` accepté et migré à la sauvegarde. Icônes ChartBar, ChartNoAxesCombined, Flame, Lightbulb, Target et chiffres Digit0 … Digit9. |
 | 1.1.1 | `/check` accepte `post_type` : `ufo-grid` / `ufo-row` signalés dans un article. Balisage des blocs inchangé. |
 | 1.1.0 | Rendu serveur de `ufo-grid`, `ufo-row`, `ufo-buttons-group`, `ufo-faq`, `ufo-faq-item`, `ufo-tab` : commentaire + enfants seulement. `ufo-faq-item.question` passe du HTML (`.faq-question`) au commentaire. Ancien format accepté et migré à la sauvegarde. Exemples dans les `block.json`, guide et routes `ufo-tools-blocks/v1`. |
