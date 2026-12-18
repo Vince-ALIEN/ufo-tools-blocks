@@ -5,7 +5,7 @@ Tous les changements notables de ce projet seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-18
 
 ### Added
 - **Editor Tailwind CSS** (`build/ufo-tools-blocks-editor.css`, source `tailwind/ufo-tools-blocks-editor.css`): compiled at every build and watch rebuild (`afterEmit` hook in `webpack.config.js`, `scripts/build-editor-css.js`) from the same sources as `build/tailwind.css` (scan of `build/` and safelist, imported, not copied). Loaded only in the block editor (`enqueue_block_assets` in admin), never on the site nor on other admin pages: the editor preview no longer depends on the CSS the theme injects into the editor. No preflight and no automatic source detection. `max-w-content` uses WordPress' content size (`--wp--style--global--content-size`). Themes that already provide these classes to the editor can turn it off: `add_filter( 'ufo_tools_blocks/load_editor_css', '__return_false' );`. New dev dependencies: `tailwindcss` and `@tailwindcss/postcss` 4.2.2.

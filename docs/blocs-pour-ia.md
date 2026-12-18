@@ -175,7 +175,7 @@ la palette du thème, `style`) plutôt que des classes.
 les blocs qui n'y sont pas utilisés (section 2). Réponse :
 
 ```json
-{ "valid": false, "version": "1.3.0", "post_type": "post", "blocks": 12,
+{ "valid": false, "version": "1.4.0", "post_type": "post", "blocks": 12,
   "error_count": 1, "warning_count": 0, "truncated": false,
   "errors": [ { "block": "ufo-blocks/ufo-row", "path": "0.1", "message": "…" } ],
   "warnings": [] }
@@ -204,6 +204,7 @@ le bloc s'affiche « contenu inattendu ou non valide ». Sur ces sites :
 
 | Version | Changement |
 |---|---|
+| 1.4.0 | `ufo-grid`, `ufo-row` : épaisseur, style et rayon de `style.border` rendus en classes Tailwind (`border-2`, `border-dashed`, `rounded-lg`…) au lieu du style inline ; valeur hors échelle toujours en inline (rendu inchangé). Préréglages de rayon `var:preset|border-radius|xs` … `4xl`, `full` (→ `rounded-*`). Le rayon de `style.border` remplace `borderRadius` quand les deux sont présents. Balisage enregistré inchangé. |
 | 1.3.0 | `ufo-grid` : attribut `breakpoint` (absent = `"md"`, inchangé). `ufo-row` : attribut `marginTop` ; `core/image` : attribut `ufoMarginTop` (classe ajoutée au rendu, HTML enregistré inchangé). |
 | 1.2.0 | Nouvelle grille insérée dans l'éditeur : `"equalRows":false` écrit explicitement (absent = `true`, inchangé). Blocs `ufo-heading-group`, `ufo-time-line` / `ufo-time-line-item` repris de `ufo-blocks`, rendus par le serveur : `date` et `title` passent du HTML (`<time>`, `<h3>`) au commentaire. Ancien HTML de `ufo-blocks` accepté et migré à la sauvegarde. Icônes ChartBar, ChartNoAxesCombined, Flame, Lightbulb, Target et chiffres Digit0 … Digit9. |
 | 1.1.1 | `/check` accepte `post_type` : `ufo-grid` / `ufo-row` signalés dans un article. Balisage des blocs inchangé. |
