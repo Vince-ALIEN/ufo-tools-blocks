@@ -14,6 +14,7 @@ import { getSaveContent, createBlock } from '@wordpress/blocks';
 import { getWrapperClasses, getInnerClasses } from '../../src/ufo-grid/shared';
 import { getTailwindClasses } from '../../src/ufo-row/shared';
 import { MIN_HEIGHT_OPTIONS } from '../../src/shared/controls';
+import { getBorder } from '../../src/shared/border';
 import gridMeta from '../../src/ufo-grid/block.json';
 import rowMeta from '../../src/ufo-row/block.json';
 import groupDeprecated from '../../src/ufo-buttons-group/deprecated';
@@ -45,6 +46,75 @@ const range = ( from, to, step = 1 ) => {
 };
 
 const heights = MIN_HEIGHT_OPTIONS.map( ( { value } ) => value );
+
+// style.border du panneau Bordure natif : valeurs de l'échelle Tailwind (en
+// px, rem ou nombre), hors échelle, préréglages, côtés et coins séparés,
+// valeurs dangereuses (ignorées).
+const borders = [
+	undefined,
+	{},
+	{ width: '0' },
+	{ width: '0px' },
+	{ width: 0 },
+	{ width: '1px' },
+	{ width: '2px', style: 'solid' },
+	{ width: '0.25rem', style: 'dashed' },
+	{ width: '8px', style: 'dotted', color: '#ff0000' },
+	{ width: '3px', style: 'double' },
+	{ width: '1.5px' },
+	{ width: '1em', style: 'groove' },
+	{ width: '2px;position:fixed', style: 'x;y' },
+	{ style: 'none' },
+	{ radius: '0' },
+	{ radius: '2px' },
+	{ radius: '0.25rem' },
+	{ radius: '6px' },
+	{ radius: '8px' },
+	{ radius: '12px' },
+	{ radius: '16px' },
+	{ radius: '24px' },
+	{ radius: '2rem' },
+	{ radius: '9999px' },
+	{ radius: '10px' },
+	{ radius: '50%' },
+	{ radius: 'var:preset|border-radius|large' },
+	{ radius: 'var:preset|border-radius|lg' },
+	{ radius: 'var:preset|border-radius|2xl' },
+	{ radius: 'var:preset|border-radius|full' },
+	{ radius: 'var:preset|border-radius|none' },
+	{ radius: 'var:preset|spacing|lg' },
+	{
+		radius: {
+			topLeft: 'var:preset|border-radius|sm',
+			bottomRight: 'var:preset|border-radius|4xl',
+			bottomLeft: '6px',
+		},
+	},
+	{ radius: { topLeft: '8px', bottomRight: '9999px' } },
+	{
+		radius: {
+			topLeft: '3px',
+			topRight: '',
+			bottomRight: '0.5rem',
+			bottomLeft: '1em',
+		},
+	},
+	{ radius: { topLeft: '', topRight: '' } },
+	{
+		top: { width: '2px', style: 'solid' },
+		bottom: { width: '4px', style: 'solid' },
+	},
+	{
+		top: { width: '1px', style: 'dashed' },
+		right: { width: '3px', style: 'dashed' },
+		bottom: { width: '1px' },
+		left: { width: '0', style: 'dotted', color: '#000' },
+	},
+	{ top: { width: '2px' }, left: { style: 'solid' } },
+	{ top: { width: '2px', style: 'wavy' } },
+];
+const styled = ( border, extra = {} ) =>
+	border === undefined ? extra : { ...extra, style: { border } };
 const radii = [ '', 'sm', 'md', 'lg', 'xl', '2xl', '3xl' ];
 const paddings = range( 0, 16, 2 );
 const image = { url: 'https://example.com/a.jpg', id: 1, alt: '' };
@@ -146,6 +216,21 @@ const rowCases = variants(
 	]
 );
 
+// Bordures, seules puis avec l'ancien attribut borderRadius (qui cède la place
+// au rayon du panneau Bordure).
+gridCases.push(
+	...borders.flatMap( ( border ) => [
+		styled( border ),
+		styled( border, { borderRadius: 'xl' } ),
+	] )
+);
+rowCases.push(
+	...borders.flatMap( ( border ) => [
+		styled( border ),
+		styled( border, { borderRadius: 'lg', colSpan: '2' } ),
+	] )
+);
+
 describe( 'classes JS = classes PHP', () => {
 	test( 'ufo-grid : enveloppe', () => {
 		expect(
@@ -187,6 +272,26 @@ describe( 'classes JS = classes PHP', () => {
 			);
 		}
 	);
+
+	test( 'bordures : styles inline hors échelle Tailwind', () => {
+		const cases = borders.map( ( border ) => styled( border ) );
+		expect(
+			php(
+				cases.map( ( attributes ) => ( {
+					fn: 'ufo_tools_blocks_border_style',
+					attributes,
+				} ) )
+			)
+		).toEqual(
+			cases.map( ( attributes ) =>
+				getBorder( attributes.style?.border )
+					.styles.map(
+						( [ property, value ] ) => `${ property }:${ value }`
+					)
+					.join( ';' )
+			)
+		);
+	} );
 
 	describe( 'ufo-buttons-group (balisage de la 1.0.8)', () => {
 		beforeAll( registerBlocks );

@@ -16,6 +16,7 @@ $ufo_allowed = array(
 	'ufo_tools_blocks_grid_inner_classes',
 	'ufo_tools_blocks_row_classes',
 	'ufo_tools_blocks_buttons_group_classes',
+	'ufo_tools_blocks_border_style',
 );
 
 $ufo_cases = json_decode( stream_get_contents( STDIN ), true );

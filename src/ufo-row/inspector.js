@@ -17,10 +17,12 @@ import {
 	MarginTopControl,
 	HeightSelectControl,
 	BorderRadiusControl,
+	LEGACY_RADIUS_HELP,
 	BackgroundPanel,
 	MIN_HEIGHT_OPTIONS,
 	getAttributeDefaults,
 } from '../shared/controls';
+import BorderHint from '../shared/border-hint';
 import metadata from './block.json';
 
 const DEFAULTS = getAttributeDefaults( metadata );
@@ -312,27 +314,37 @@ export default function Inspector( {
 					defaults={ DEFAULTS }
 				/>
 
-				<UfoToolsPanel
-					label={ __( 'Arrondi (Tailwind)', 'ufo-tools-blocks' ) }
-					defaults={ DEFAULTS }
-					keys={ [ 'borderRadius' ] }
-					setAttributes={ setAttributes }
-				>
-					<PanelItem
-						{ ...itemProps }
-						label={ __( 'Arrondi des coins', 'ufo-tools-blocks' ) }
+				{ /* Ancien réglage, remplacé par Bordure › Rayon : visible seulement
+				   s'il est encore utilisé. */ }
+				{ borderRadius && (
+					<UfoToolsPanel
+						label={ __( 'Arrondi (Tailwind)', 'ufo-tools-blocks' ) }
+						defaults={ DEFAULTS }
 						keys={ [ 'borderRadius' ] }
-						isShownByDefault
+						setAttributes={ setAttributes }
 					>
-						<BorderRadiusControl
-							value={ borderRadius }
-							onChange={ ( value ) =>
-								setAttributes( { borderRadius: value } )
-							}
-						/>
-					</PanelItem>
-				</UfoToolsPanel>
+						<PanelItem
+							{ ...itemProps }
+							label={ __(
+								'Arrondi des coins',
+								'ufo-tools-blocks'
+							) }
+							keys={ [ 'borderRadius' ] }
+							isShownByDefault
+						>
+							<BorderRadiusControl
+								value={ borderRadius }
+								onChange={ ( value ) =>
+									setAttributes( { borderRadius: value } )
+								}
+								help={ LEGACY_RADIUS_HELP }
+							/>
+						</PanelItem>
+					</UfoToolsPanel>
+				) }
 			</InspectorControls>
+
+			<BorderHint border={ attributes.style?.border } />
 		</>
 	);
 }

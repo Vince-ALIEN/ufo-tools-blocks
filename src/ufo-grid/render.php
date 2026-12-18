@@ -25,7 +25,7 @@ if ( ufo_tools_blocks_is_legacy( $block ) ) {
 }
 
 $ufo_grid_extra = array( 'class' => ufo_tools_blocks_grid_wrapper_classes( $attributes ) );
-$ufo_grid_style = ufo_tools_blocks_background_style( $attributes );
+$ufo_grid_style = ufo_tools_blocks_wrapper_style( $attributes );
 if ( '' !== $ufo_grid_style ) {
 	$ufo_grid_extra['style'] = $ufo_grid_style;
 }

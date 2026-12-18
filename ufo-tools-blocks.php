@@ -43,6 +43,7 @@ if (in_array(UFO_TOOLS_BLOCKS_PREDECESSOR, (array) get_option('active_plugins', 
 
 require_once plugin_dir_path(__FILE__) . 'includes/ufo-tools-blocks-classes.php';
 require_once plugin_dir_path(__FILE__) . 'includes/ufo-tools-blocks-render.php';
+require_once plugin_dir_path(__FILE__) . 'includes/ufo-tools-blocks-radius-presets.php';
 require_once plugin_dir_path(__FILE__) . 'includes/ufo-tools-blocks-extensions.php';
 require_once plugin_dir_path(__FILE__) . 'includes/ufo-faq-schema.php';
 require_once plugin_dir_path(__FILE__) . 'includes/ufo-tools-blocks-rest.php';
@@ -77,6 +78,36 @@ function ufo_tools_blocks_block_init()
     register_block_type(__DIR__ . "/build/ufo-heading-group");
 }
 add_action("init", "ufo_tools_blocks_block_init");
+
+/**
+ * CSS Tailwind de l'éditeur de blocs (build/ufo-tools-blocks-editor.css,
+ * compilé depuis tailwind/ufo-tools-blocks-editor.css) : l'aperçu des blocs ne
+ * dépend plus du CSS que le thème injecte dans l'éditeur.
+ *
+ * enqueue_block_assets, en admin seulement : c'est par ce hook que le canvas
+ * (iframe) de l'éditeur collecte ses styles. Jamais chargé sur le site (le
+ * thème y compile les classes), ni dans les autres pages d'admin.
+ *
+ * Désactivable par un thème qui fournit déjà ces classes à l'éditeur :
+ *     add_filter( 'ufo_tools_blocks/load_editor_css', '__return_false' );
+ */
+function ufo_tools_blocks_enqueue_editor_css()
+{
+    if (!is_admin() || !apply_filters('ufo_tools_blocks/load_editor_css', true)) {
+        return;
+    }
+    $file = __DIR__ . '/build/ufo-tools-blocks-editor.css';
+    if (!file_exists($file)) {
+        return;
+    }
+    wp_enqueue_style(
+        'ufo-tools-blocks-editor',
+        plugins_url('build/ufo-tools-blocks-editor.css', __FILE__),
+        array(),
+        (string) filemtime($file)
+    );
+}
+add_action('enqueue_block_assets', 'ufo_tools_blocks_enqueue_editor_css');
 
 // Le slug de catégorie reste « ufo-blocks » : les blocs et les plugins
 // Ufo Tools (bento, time, logo-slider) s'y rattachent.

@@ -265,7 +265,18 @@ const BORDER_RADIUS_OPTIONS = [
 	{ label: __( '3XL (24px)', 'ufo-tools-blocks' ), value: '3xl' },
 ];
 
-export function BorderRadiusControl( { value, onChange } ) {
+// Aide de l'ancien réglage « Arrondi (Tailwind) », affiché seulement quand un
+// contenu existant l'utilise encore : le rayon du panneau Bordure le remplace.
+export const LEGACY_RADIUS_HELP = __(
+	'Ancien réglage. Préférez Bordure › Rayon : il produit aussi une classe rounded-* et remplace ce réglage dès qu’il est renseigné. Choisir « Aucun » masque ce panneau.',
+	'ufo-tools-blocks'
+);
+
+export function BorderRadiusControl( {
+	value,
+	onChange,
+	help = __( 'Classes Tailwind rounded-*', 'ufo-tools-blocks' ),
+} ) {
 	return (
 		<SelectControl
 			{ ...COMMON_CONTROL_PROPS }
@@ -273,7 +284,7 @@ export function BorderRadiusControl( { value, onChange } ) {
 			value={ value }
 			options={ BORDER_RADIUS_OPTIONS }
 			onChange={ onChange }
-			help={ __( 'Classes Tailwind rounded-*', 'ufo-tools-blocks' ) }
+			help={ help }
 		/>
 	);
 }

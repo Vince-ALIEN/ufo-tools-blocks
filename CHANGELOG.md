@@ -5,6 +5,19 @@ Tous les changements notables de ce projet seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Editor Tailwind CSS** (`build/ufo-tools-blocks-editor.css`, source `tailwind/ufo-tools-blocks-editor.css`): compiled at every build and watch rebuild (`afterEmit` hook in `webpack.config.js`, `scripts/build-editor-css.js`) from the same sources as `build/tailwind.css` (scan of `build/` and safelist, imported, not copied). Loaded only in the block editor (`enqueue_block_assets` in admin), never on the site nor on other admin pages: the editor preview no longer depends on the CSS the theme injects into the editor. No preflight and no automatic source detection. `max-w-content` uses WordPress' content size (`--wp--style--global--content-size`). Themes that already provide these classes to the editor can turn it off: `add_filter( 'ufo_tools_blocks/load_editor_css', '__return_false' );`. New dev dependencies: `tailwindcss` and `@tailwindcss/postcss` 4.2.2.
+- **Border radius presets with Tailwind names** (`includes/ufo-tools-blocks-radius-presets.php`): the plugin adds `border.radiusSizes` to the theme layer of theme.json (WordPress 6.9+): `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `full`, valued `var(--radius-lg, 0.5rem)`… (the theme's Tailwind token if defined, else Tailwind's default). The native "Radius" control then steps through these presets, and on `ufo-grid` / `ufo-row` a preset becomes the matching class (`var:preset|border-radius|lg` → `rounded-lg`, per corner too). Other blocks use them like any WordPress preset. Not added when the theme declares its own `radiusSizes`; can be turned off: `add_filter( 'ufo_tools_blocks/radius_presets', '__return_false' );`.
+- `ufo-grid`, `ufo-row`: the native "Border" panel now shows the resulting Tailwind classes and the values kept inline.
+
+### Changed
+- `ufo-grid`, `ufo-row`: **width, style and radius of the native "Border" panel are rendered as Tailwind classes** (`__experimentalSkipSerialization: ["width", "style", "radius"]`, `src/shared/border.js` and its PHP port `ufo_tools_blocks_border()`). A value exactly on Tailwind's default scale becomes a class: width 0/1/2/4/8 px → `border-0`, `border`, `border-2`, `border-4`, `border-8` (per side: `border-t-2`…); style → `border-dashed`…; radius 0/2/4/6/8/12/16/24/32 px or 9999px → `rounded-none` … `rounded-4xl`, `rounded-full` (per corner: `rounded-tl-lg`…). Any other value (3px, 1em, theme preset…) stays inline, so **existing content renders exactly as before**. Border color is unchanged (WordPress palette classes). Values that could add CSS declarations are dropped. Safelist extended accordingly.
+- `ufo-grid`, `ufo-row`: the "Arrondi (Tailwind)" panel (`borderRadius` attribute) duplicated the native radius, which won when both were set. The native radius now replaces it as soon as it is set; the panel only shows for content that still uses it.
+
+Grids and cells saved in 1.0.8 and before, whose HTML holds the borders inline, stay valid: their `deprecated` entries keep inline border serialization (`withInlineBorder()`).
+
 ## [1.3.0] - 2026-12-01
 
 ### Added

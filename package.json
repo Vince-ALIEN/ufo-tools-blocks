@@ -33,6 +33,7 @@
   "license": "GPL-2.0-or-later",
   "devDependencies": {
     "@babel/core": "^7.29.13",
+    "@tailwindcss/postcss": "4.2.2",
     "@wordpress/babel-preset-default": "^8.55.0",
     "@wordpress/block-editor": "^15.17.0",
     "@wordpress/blocks": "^15.17.0",
@@ -54,7 +55,8 @@
     "jest-environment-jsdom": "^30.5.0",
     "npm-run-all": "^4.1.5",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "tailwindcss": "4.2.2"
   },
   "dependencies": {
     "clsx": "^2.1.1",

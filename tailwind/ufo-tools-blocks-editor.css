@@ -1,0 +1,34 @@
+/**
+ * Ufo Tools Blocks : CSS Tailwind de l'ÉDITEUR DE BLOCS (back-office).
+ *
+ * Compilé au build (webpack.config.js, scripts/build-editor-css.js) en
+ * build/ufo-tools-blocks-editor.css, chargé uniquement dans l'éditeur
+ * (enqueue_block_assets en admin, voir ufo-tools-blocks.php), jamais sur le
+ * site : en front, c'est le thème qui compile ces classes.
+ *
+ * L'aperçu de l'éditeur ne dépend ainsi plus du CSS que le thème injecte dans
+ * l'éditeur : grilles, bordures, arrondis s'affichent comme sur le site. Un
+ * thème qui fournit déjà ces classes à l'éditeur peut le désactiver :
+ *
+ *   add_filter( 'ufo_tools_blocks/load_editor_css', '__return_false' );
+ *
+ * Mêmes sources que le thème (build/ scanné et safelist, importées de
+ * ufo-tools-blocks.css) : pas de liste à tenir à jour en double.
+ *
+ * Ordre imposé par Tailwind v4 : le thème, les @source, puis les utilities.
+ * Ni preflight (il casserait l'interface de WordPress) ni détection
+ * automatique des sources (source(none)) : seules les sources déclarées.
+ */
+
+/* stylelint-disable scss/at-rule-no-unknown -- directives Tailwind v4. */
+
+@import "tailwindcss/theme";
+
+/* Jetons propres au thème, approchés par les réglages de WordPress pour que
+   l'aperçu soit fidèle. */
+@theme {
+	--container-content: var(--wp--style--global--content-size, 48rem);
+}
+
+@import "./ufo-tools-blocks.css";
+@import "tailwindcss/utilities" source(none);

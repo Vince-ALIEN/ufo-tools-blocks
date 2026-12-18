@@ -133,7 +133,8 @@ plutôt que de retoucher l'ancien HTML.
 | `minHeight` | row | `""`, `"24"` … `"150"`, `"full"`, `"screen"` |
 | `height` | row | `""`, `"24"` … `"150"`, `"screen"` |
 | hauteurs `"24"` … `"150"` | grid, row | `24 32 40 48 56 64 72 80 96 120 150` |
-| `borderRadius` | grid, row | `""`, `"sm"`, `"md"`, `"lg"`, `"xl"`, `"2xl"`, `"3xl"` |
+| `style.border` | grid, row | bordure du panneau natif, traduite en classes Tailwind : `{"width":"2px","style":"solid","radius":"8px"}`. **Rester sur l'échelle** : épaisseur `"0px"`, `"1px"`, `"2px"`, `"4px"`, `"8px"` ; style `"solid"`, `"dashed"`, `"dotted"`, `"double"` ; rayon : **préréglage aux noms Tailwind** `"var:preset|border-radius|lg"` (slugs `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `full`), ou `"2px"` … `"32px"`, `"9999px"` ; aussi coin par coin (`{"topLeft":"var:preset|border-radius|lg",…}`). Une autre valeur reste en style inline. Couleur : `borderColor` (slug de la palette). |
+| `borderRadius` | grid, row | ancien réglage, **ne plus l'écrire** : utiliser `style.border.radius`, qui le remplace. Valeurs encore lues : `""`, `"sm"`, `"md"`, `"lg"`, `"xl"`, `"2xl"`, `"3xl"` |
 | `colSpan`, `rowSpan` | row | `""`, `"1"` à `"6"` |
 | `colStart` / `colEnd` | row | `"1"`–`"7"` / `"1"`–`"8"` |
 | `rowStart` / `rowEnd` | row | `"1"`–`"7"` |

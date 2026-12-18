@@ -106,3 +106,25 @@ function ufo_tools_blocks_background_style( array $attributes ) {
 		)
 	);
 }
+
+/**
+ * Attribut style de l'enveloppe de ufo-grid et ufo-row : bordures hors échelle
+ * Tailwind (ufo_tools_blocks_border_style(), valeurs déjà filtrées) puis image
+ * de fond. Même ordre que getWrapperStyle() / getBlockStyle() en JS.
+ *
+ * @param array $attributes Attributs du bloc.
+ * @return string Déclarations séparées par « ; », ou chaîne vide.
+ */
+function ufo_tools_blocks_wrapper_style( array $attributes ) {
+	$border = ufo_tools_blocks_border_style( $attributes );
+	if ( '' !== $border ) {
+		$border = safecss_filter_attr( $border );
+	}
+	return implode(
+		';',
+		array_filter(
+			array( $border, ufo_tools_blocks_background_style( $attributes ) ),
+			'strlen'
+		)
+	);
+}
