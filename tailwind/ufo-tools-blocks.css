@@ -60,3 +60,11 @@
 @source inline("py-{0,2,4,6,8,10,12,14,16}");
 @source inline("min-h-{32,48,64,80,96,192}");
 @source inline("rounded-{sm,md,lg,xl,2xl,3xl}");
+
+/* Panneau Bordure natif de ufo-grid et ufo-row (src/shared/border.js) :
+   épaisseur, style et rayon de l'échelle Tailwind par défaut, sur tous les
+   côtés ou côté par côté, coin par coin. Les autres valeurs restent en style
+   inline. */
+@source inline("border{,-t,-r,-b,-l}{,-0,-2,-4,-8}");
+@source inline("border-{solid,dashed,dotted,double,hidden,none}");
+@source inline("rounded{,-tl,-tr,-br,-bl}-{none,xs,sm,md,lg,xl,2xl,3xl,4xl,full}");

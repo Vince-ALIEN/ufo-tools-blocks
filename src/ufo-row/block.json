@@ -143,7 +143,8 @@
       "color": true,
       "radius": true,
       "style": true,
-      "width": true
+      "width": true,
+      "__experimentalSkipSerialization": ["width", "style", "radius"]
     },
     "anchor": true
   },

@@ -1,5 +1,6 @@
 import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import metadata from './block.json';
+import { withInlineBorder } from '../shared/border';
 
 /**
  * Anciens formats enregistrés, pour que les cellules existantes restent
@@ -78,7 +79,8 @@ function getBlockStyle( attributes ) {
 // ≤ 1.0.8 : bloc statique, classes de placement dans le HTML enregistré.
 const v1 = {
 	attributes: metadata.attributes,
-	supports: metadata.supports,
+	// Bordures en style inline, comme à l'enregistrement (avant la 1.4.0).
+	supports: withInlineBorder( metadata.supports ),
 	save( { attributes } ) {
 		const blockProps = useBlockProps.save( {
 			className: getTailwindClasses( attributes ),

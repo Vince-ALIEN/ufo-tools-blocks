@@ -14,6 +14,13 @@ import { getWrapperClasses, getInnerClasses } from '../../src/ufo-grid/shared';
 import { getTailwindClasses } from '../../src/ufo-row/shared';
 import { MIN_HEIGHT_OPTIONS } from '../../src/shared/controls';
 import { BREAKPOINTS } from '../../src/shared/breakpoint';
+import {
+	getBorder,
+	BORDER_WIDTHS,
+	BORDER_STYLES,
+	RADII,
+	RADIUS_PRESETS,
+} from '../../src/shared/border';
 
 const ROOT = path.resolve( __dirname, '../..' );
 
@@ -147,6 +154,44 @@ describe( 'safelist Tailwind (tailwind/ufo-tools-blocks.css)', () => {
 			)
 		);
 
+		expect(
+			generated.filter( ( className ) => ! isDetectable( className ) )
+		).toEqual( [] );
+	} );
+
+	test( 'bordures : toutes les valeurs de l’échelle Tailwind', () => {
+		const widths = Object.keys( BORDER_WIDTHS ).map(
+			( px ) => `${ px }px`
+		);
+		const radii = [
+			...[ ...Object.keys( RADII ), '9999' ].map( ( px ) => `${ px }px` ),
+			...RADIUS_PRESETS.map(
+				( slug ) => `var:preset|border-radius|${ slug }`
+			),
+		];
+		const sides = [ 'top', 'right', 'bottom', 'left' ];
+		const corners = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
+		const borders = [
+			...widths.map( ( width ) => ( { width } ) ),
+			...BORDER_STYLES.map( ( style ) => ( { style } ) ),
+			...radii.map( ( radius ) => ( { radius } ) ),
+			...sides.flatMap( ( side ) =>
+				widths.map( ( width ) => ( { [ side ]: { width } } ) )
+			),
+			...corners.flatMap( ( corner ) =>
+				radii.map( ( radius ) => ( {
+					radius: { [ corner ]: radius },
+				} ) )
+			),
+		];
+		const generated = borders.flatMap(
+			( border ) => getBorder( border ).classes
+		);
+
+		// Toutes ces valeurs sont sur l'échelle : aucune ne reste en inline.
+		expect(
+			borders.filter( ( border ) => getBorder( border ).styles.length )
+		).toEqual( [] );
 		expect(
 			generated.filter( ( className ) => ! isDetectable( className ) )
 		).toEqual( [] );

@@ -1,6 +1,7 @@
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const TerserPlugin = require( 'terser-webpack-plugin' );
 const CopyPlugin = require( 'copy-webpack-plugin' );
+const { buildEditorCss } = require( './scripts/build-editor-css' );
 
 const defaultEntryPoints = defaultConfig.entry();
 
@@ -14,6 +15,17 @@ module.exports = {
 	},
 	plugins: [
 		...defaultConfig.plugins,
+		// CSS Tailwind de l'éditeur (tailwind/ufo-tools-blocks-editor.css) :
+		// après l'écriture de build/, dont il lit les classes.
+		{
+			apply( compiler ) {
+				compiler.hooks.afterEmit.tapPromise( 'UfoEditorTailwind', () =>
+					buildEditorCss( {
+						minify: compiler.options.mode === 'production',
+					} )
+				);
+			},
+		},
 		// Guide pour les assistants IA, servi par GET ufo-tools-blocks/v1/guide :
 		// build/ est dans le zip de release, docs/ non.
 		new CopyPlugin( {

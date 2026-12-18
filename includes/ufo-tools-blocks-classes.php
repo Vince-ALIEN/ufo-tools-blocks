@@ -93,6 +93,264 @@ function ufo_tools_blocks_at( $breakpoint, $class_name ) {
 }
 
 /**
+ * La valeur est renseignée (ni null, ni chaîne vide ; 0 compte).
+ *
+ * @param mixed $value Valeur.
+ * @return bool
+ */
+function ufo_tools_blocks_is_set( $value ) {
+	return null !== $value && '' !== $value;
+}
+
+/**
+ * Longueur en pixels (toPx de src/shared/border.js) : px, rem à 16px ou
+ * nombre sans unité, sinon null.
+ *
+ * @param mixed $value Valeur enregistrée par le panneau Bordure.
+ * @return float|null
+ */
+function ufo_tools_blocks_to_px( $value ) {
+	if ( is_int( $value ) || is_float( $value ) ) {
+		return is_finite( (float) $value ) && $value >= 0 ? (float) $value : null;
+	}
+	if ( ! is_string( $value ) || ! preg_match( '/^(\d*\.?\d+)(px|rem)?$/', trim( $value ), $match ) ) {
+		return null;
+	}
+	$amount = (float) $match[1];
+	return isset( $match[2] ) && 'rem' === $match[2] ? $amount * 16 : $amount;
+}
+
+/**
+ * Clé de tableau d'un nombre de pixels, comme String( px ) en JS (2.0 → « 2 »,
+ * 0.5 → « 0.5 »).
+ *
+ * @param float|null $px Pixels.
+ * @return string
+ */
+function ufo_tools_blocks_px_key( $px ) {
+	if ( null === $px ) {
+		return 'null';
+	}
+	return floor( $px ) === $px ? (string) (int) $px : (string) $px;
+}
+
+/**
+ * Valeur CSS sûre (cssValue de src/shared/border.js) : préréglage
+ * « var:preset|a|b » converti en var(--wp--preset--a--b), null si la valeur
+ * contient autre chose que des caractères de longueur ou de var().
+ *
+ * @param mixed $value Valeur enregistrée.
+ * @return string|null
+ */
+function ufo_tools_blocks_css_value( $value ) {
+	$css = trim( ufo_tools_blocks_class_value( $value ) );
+	if ( 0 === strpos( $css, 'var:' ) ) {
+		$css = 'var(--wp--' . implode( '--', explode( '|', substr( $css, 4 ) ) ) . ')';
+	}
+	return preg_match( '/^[a-zA-Z0-9.%()\-, ]+$/', $css ) ? $css : null;
+}
+
+/**
+ * Le bloc a un rayon dans le panneau Bordure (hasBorderRadius).
+ *
+ * @param array $attributes Attributs du bloc.
+ * @return bool
+ */
+function ufo_tools_blocks_has_border_radius( array $attributes ) {
+	$radius = $attributes['style']['border']['radius'] ?? null;
+	if ( is_array( $radius ) ) {
+		foreach ( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ) as $corner ) {
+			if ( ufo_tools_blocks_is_set( $radius[ $corner ] ?? null ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+	return ufo_tools_blocks_is_set( $radius );
+}
+
+/**
+ * Préréglages de rayon aux noms Tailwind (RADIUS_PRESETS de
+ * src/shared/border.js), slugs de theme.json border.radiusSizes.
+ *
+ * @return string[]
+ */
+function ufo_tools_blocks_radius_presets() {
+	return array( 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', 'full' );
+}
+
+/**
+ * Nom Tailwind d'un rayon (radiusName de src/shared/border.js) : préréglage
+ * « var:preset|border-radius|lg », ou longueur de l'échelle par défaut.
+ *
+ * @param mixed $value Rayon enregistré.
+ * @param array $radii Pixels => nom Tailwind.
+ * @return string|null
+ */
+function ufo_tools_blocks_radius_name( $value, array $radii ) {
+	$prefix = 'var:preset|border-radius|';
+	if ( is_string( $value ) && 0 === strpos( $value, $prefix ) ) {
+		$slug = substr( $value, strlen( $prefix ) );
+		return in_array( $slug, ufo_tools_blocks_radius_presets(), true ) ? $slug : null;
+	}
+	$px = ufo_tools_blocks_to_px( $value );
+	if ( null !== $px && $px >= 9999 ) {
+		return 'full';
+	}
+	return $radii[ ufo_tools_blocks_px_key( $px ) ] ?? null;
+}
+
+/**
+ * Bordures du panneau natif en classes Tailwind (getBorder de
+ * src/shared/border.js) : valeurs de l'échelle Tailwind en classes, les autres
+ * en style inline.
+ *
+ * @param array $attributes Attributs du bloc (lit style.border).
+ * @return array { classes: string[], styles: array<array{0: string, 1: string}> }
+ */
+function ufo_tools_blocks_border( array $attributes ) {
+	$out    = array(
+		'classes' => array(),
+		'styles'  => array(),
+	);
+	$border = $attributes['style']['border'] ?? null;
+	if ( ! is_array( $border ) ) {
+		return $out;
+	}
+
+	$widths     = array(
+		'0' => '-0',
+		'1' => '',
+		'2' => '-2',
+		'4' => '-4',
+		'8' => '-8',
+	);
+	$styles     = array( 'solid', 'dashed', 'dotted', 'double', 'hidden', 'none' );
+	$radii      = array(
+		'0'  => 'none',
+		'2'  => 'xs',
+		'4'  => 'sm',
+		'6'  => 'md',
+		'8'  => 'lg',
+		'12' => 'xl',
+		'16' => '2xl',
+		'24' => '3xl',
+		'32' => '4xl',
+	);
+	$side_names = array(
+		'top'    => 't',
+		'right'  => 'r',
+		'bottom' => 'b',
+		'left'   => 'l',
+	);
+	$corners    = array(
+		'topLeft'     => array( 'tl', 'top-left' ),
+		'topRight'    => array( 'tr', 'top-right' ),
+		'bottomRight' => array( 'br', 'bottom-right' ),
+		'bottomLeft'  => array( 'bl', 'bottom-left' ),
+	);
+
+	$inline = static function ( $property, $value ) use ( &$out ) {
+		$css = ufo_tools_blocks_css_value( $value );
+		if ( null !== $css ) {
+			$out['styles'][] = array( $property, $css );
+		}
+	};
+
+	$width = static function ( $value, $side, $property ) use ( &$out, $widths, $inline ) {
+		if ( ! ufo_tools_blocks_is_set( $value ) ) {
+			return;
+		}
+		$key = ufo_tools_blocks_px_key( ufo_tools_blocks_to_px( $value ) );
+		if ( ! array_key_exists( $key, $widths ) ) {
+			$inline( $property, $value );
+			return;
+		}
+		$out['classes'][] = 'border' . ( '' !== $side ? '-' . $side : '' ) . $widths[ $key ];
+	};
+
+	$sides = array();
+	foreach ( array_keys( $side_names ) as $side ) {
+		if ( isset( $border[ $side ] ) && is_array( $border[ $side ] ) ) {
+			$sides[] = $side;
+		}
+	}
+
+	if ( ! $sides ) {
+		$width( $border['width'] ?? null, '', 'border-width' );
+		$style = $border['style'] ?? null;
+		if ( ufo_tools_blocks_is_set( $style ) ) {
+			if ( in_array( $style, $styles, true ) ) {
+				$out['classes'][] = 'border-' . $style;
+			} else {
+				$inline( 'border-style', $style );
+			}
+		}
+	} else {
+		foreach ( $sides as $side ) {
+			$width( $border[ $side ]['width'] ?? null, $side_names[ $side ], 'border-' . $side . '-width' );
+		}
+		$side_styles = array();
+		foreach ( $sides as $side ) {
+			$side_styles[] = $border[ $side ]['style'] ?? null;
+		}
+		$shared = $side_styles[0];
+		$same   = true;
+		foreach ( $side_styles as $side_style ) {
+			$same = $same && $side_style === $shared;
+		}
+		if ( $same && ufo_tools_blocks_is_set( $shared ) && in_array( $shared, $styles, true ) ) {
+			$out['classes'][] = 'border-' . $shared;
+		} else {
+			foreach ( $sides as $side ) {
+				$value = $border[ $side ]['style'] ?? null;
+				if ( ufo_tools_blocks_is_set( $value ) ) {
+					$inline( 'border-' . $side . '-style', $value );
+				}
+			}
+		}
+	}
+
+	$radius = static function ( $value, $corner, $property ) use ( &$out, $radii, $inline ) {
+		if ( ! ufo_tools_blocks_is_set( $value ) ) {
+			return;
+		}
+		$name = ufo_tools_blocks_radius_name( $value, $radii );
+		if ( null === $name ) {
+			$inline( $property, $value );
+			return;
+		}
+		$out['classes'][] = 'rounded' . ( '' !== $corner ? '-' . $corner : '' ) . '-' . $name;
+	};
+
+	$value = $border['radius'] ?? null;
+	if ( is_array( $value ) ) {
+		foreach ( $corners as $key => $corner ) {
+			$radius( $value[ $key ] ?? null, $corner[0], 'border-' . $corner[1] . '-radius' );
+		}
+	} else {
+		$radius( $value, '', 'border-radius' );
+	}
+
+	return $out;
+}
+
+/**
+ * Styles inline restants des bordures (valeurs hors échelle Tailwind), au
+ * format de l'attribut style : « propriété:valeur;… ».
+ *
+ * @param array $attributes Attributs du bloc.
+ * @return string
+ */
+function ufo_tools_blocks_border_style( array $attributes ) {
+	$declarations = array();
+	foreach ( ufo_tools_blocks_border( $attributes )['styles'] as $style ) {
+		$declarations[] = $style[0] . ':' . $style[1];
+	}
+	return implode( ';', $declarations );
+}
+
+/**
  * ufo-grid : classes de l'enveloppe (getWrapperClasses).
  *
  * @param array $attributes Attributs du bloc.
@@ -114,10 +372,11 @@ function ufo_tools_blocks_grid_wrapper_classes( array $attributes ) {
 			'relative',
 			'ufo-grid-wrapper',
 			$height,
-			ufo_tools_blocks_truthy( $radius ) ? 'rounded-' . ufo_tools_blocks_class_value( $radius ) : false,
+			ufo_tools_blocks_truthy( $radius ) && ! ufo_tools_blocks_has_border_radius( $attributes ) ? 'rounded-' . ufo_tools_blocks_class_value( $radius ) : false,
 			'' !== ufo_tools_blocks_media_url( $attributes['backgroundImage'] ?? null ) ? 'bg-no-repeat' : false,
 			ufo_tools_blocks_has( $attributes, 'paddingX' ) ? 'px-' . ufo_tools_blocks_class_value( $attributes['paddingX'] ) : false,
 			ufo_tools_blocks_has( $attributes, 'paddingY' ) ? 'py-' . ufo_tools_blocks_class_value( $attributes['paddingY'] ) : false,
+			...ufo_tools_blocks_border( $attributes )['classes'],
 		)
 	);
 }
@@ -222,6 +481,12 @@ function ufo_tools_blocks_row_classes( array $attributes, $breakpoint = null ) {
 		'paddingY'     => 'py-',
 	);
 
+	// L'ancien attribut borderRadius (liste Tailwind) cède la place au rayon
+	// du panneau Bordure dès que celui-ci est renseigné.
+	if ( ufo_tools_blocks_has_border_radius( $attributes ) ) {
+		unset( $prefixed['borderRadius'] );
+	}
+
 	$classes = array( 'ufo-row' );
 	foreach ( $prefixed as $key => $prefix ) {
 		$value = $attributes[ $key ] ?? null;
@@ -251,7 +516,7 @@ function ufo_tools_blocks_row_classes( array $attributes, $breakpoint = null ) {
 		$classes[] = 'bg-no-repeat';
 	}
 
-	return ufo_tools_blocks_class_list( $classes );
+	return ufo_tools_blocks_class_list( array_merge( $classes, ufo_tools_blocks_border( $attributes )['classes'] ) );
 }
 
 /**

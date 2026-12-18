@@ -1,5 +1,6 @@
 import { breakpointOf, at } from '../shared/breakpoint';
 import { marginTopClass } from '../shared/margin-top';
+import { getBorder, hasBorderRadius, toStyleObject } from '../shared/border';
 
 export const ALIGNMENT_CLASSES = {
 	top: 'flex flex-col justify-start',
@@ -36,6 +37,7 @@ export function getTailwindClasses( attributes, breakpoint ) {
 		paddingY,
 		marginTop,
 		backgroundImage,
+		style,
 	} = attributes;
 	const bp = breakpointOf( breakpoint );
 
@@ -49,25 +51,33 @@ export function getTailwindClasses( attributes, breakpoint ) {
 		rowEnd && `row-end-${ rowEnd }`,
 		height && `h-${ height }`,
 		HEIGHT_CLASSES[ minHeight ] ?? ( minHeight && `h-${ minHeight }` ),
-		borderRadius && `rounded-${ borderRadius }`,
+		// L'ancien réglage borderRadius cède la place au rayon du panneau Bordure.
+		borderRadius &&
+			! hasBorderRadius( style?.border ) &&
+			`rounded-${ borderRadius }`,
 		paddingX && `px-${ paddingX }`,
 		paddingY && `py-${ paddingY }`,
 		marginTopClass( marginTop ),
 		ALIGNMENT_CLASSES[ verticalAlignment ],
 		backgroundImage?.url && 'bg-no-repeat',
+		...getBorder( style?.border ).classes,
 	]
 		.filter( Boolean )
 		.join( ' ' );
 }
 
 export function getBlockStyle( attributes ) {
-	const { backgroundImage, backgroundSize, backgroundPosition } = attributes;
+	const { backgroundImage, backgroundSize, backgroundPosition, style } =
+		attributes;
+	const css = {
+		// Bordures hors échelle Tailwind (voir src/shared/border.js).
+		...toStyleObject( getBorder( style?.border ).styles ),
+		...( backgroundImage?.url && {
+			backgroundImage: `url(${ backgroundImage.url })`,
+			backgroundSize: backgroundSize || 'cover',
+			backgroundPosition: backgroundPosition || 'center center',
+		} ),
+	};
 
-	return backgroundImage?.url
-		? {
-				backgroundImage: `url(${ backgroundImage.url })`,
-				backgroundSize: backgroundSize || 'cover',
-				backgroundPosition: backgroundPosition || 'center center',
-			}
-		: undefined;
+	return Object.keys( css ).length ? css : undefined;
 }

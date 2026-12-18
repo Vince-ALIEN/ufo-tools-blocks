@@ -1,4 +1,5 @@
 import { breakpointOf, at } from '../shared/breakpoint';
+import { getBorder, hasBorderRadius, toStyleObject } from '../shared/border';
 
 export const ALIGNMENT_CLASSES = {
 	top: 'items-start',
@@ -11,8 +12,14 @@ const HEIGHT_CLASSES = {
 };
 
 export function getWrapperClasses( attributes ) {
-	const { minHeight, borderRadius, backgroundImage, paddingX, paddingY } =
-		attributes;
+	const {
+		minHeight,
+		borderRadius,
+		backgroundImage,
+		paddingX,
+		paddingY,
+		style,
+	} = attributes;
 	const bp = breakpointOf( attributes.breakpoint );
 
 	return [
@@ -21,10 +28,14 @@ export function getWrapperClasses( attributes ) {
 		minHeight === 'screen' &&
 			( bp === 'none' ? 'h-screen' : `${ bp }:h-screen h-full` ),
 		minHeight === 'h-full' && 'h-full',
-		borderRadius && `rounded-${ borderRadius }`,
+		// L'ancien réglage borderRadius cède la place au rayon du panneau Bordure.
+		borderRadius &&
+			! hasBorderRadius( style?.border ) &&
+			`rounded-${ borderRadius }`,
 		backgroundImage?.url && 'bg-no-repeat',
 		paddingX !== undefined && `px-${ paddingX }`,
 		paddingY !== undefined && `py-${ paddingY }`,
+		...getBorder( style?.border ).classes,
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -69,13 +80,17 @@ export function getInnerClasses( attributes ) {
 }
 
 export function getWrapperStyle( attributes ) {
-	const { backgroundImage, backgroundSize, backgroundPosition } = attributes;
+	const { backgroundImage, backgroundSize, backgroundPosition, style } =
+		attributes;
+	const css = {
+		// Bordures hors échelle Tailwind (voir src/shared/border.js).
+		...toStyleObject( getBorder( style?.border ).styles ),
+		...( backgroundImage?.url && {
+			backgroundImage: `url(${ backgroundImage.url })`,
+			backgroundSize: backgroundSize || 'cover',
+			backgroundPosition: backgroundPosition || 'center center',
+		} ),
+	};
 
-	return backgroundImage?.url
-		? {
-				backgroundImage: `url(${ backgroundImage.url })`,
-				backgroundSize: backgroundSize || 'cover',
-				backgroundPosition: backgroundPosition || 'center center',
-			}
-		: undefined;
+	return Object.keys( css ).length ? css : undefined;
 }
